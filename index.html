@@ -1,18 +1,42 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <title>Page Title</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A JavaScript Games course portfolio with weekly exercises and BabylonJS scenes.">
+    <title>JSGF Portfolio</title>
+    <link rel="stylesheet" href="site.css">
 </head>
-
 <body>
-    <h1>First Level Heading</h1>
-    <p>Opening paragraph.</p>
-    <a href="snake/snake.html">Snake</a>
-    <a href="week1/hello.html">Week1</a>
-    <a href="week2/w2.html">Week2</a>
-    <a href="week3/w3.html">Week3</a>
-    <a href="week4/w4.html">Week4</a>
+    <header class="site-header">
+        <a class="brand" href="index.html">JSGF Portfolio</a>
+        <nav aria-label="Main navigation">
+            <a aria-current="page" href="index.html">Home</a>
+            <a href="learning.html">Weeks</a>
+            <a href="scenes.html">Scenes</a>
+            <a href="documentation.html">Documentation</a>
+        </nav>
+    </header>
+    <main class="home-main">
+        <section class="intro">
+            <p class="eyebrow">JavaScript Games · Programming Fundamentals</p>
+            <h1>My course work</h1>
+            <p>Weekly exercises, small games, and BabylonJS scenes.</p>
+        </section>
+        <section class="home-links" aria-label="Explore the portfolio">
+            <a class="home-card" href="learning.html">
+                <h2>Weekly work</h2>
+                <p>Browse the course exercises in order.</p>
+                <span>View weeks →</span>
+            </a>
+            <a class="home-card" href="scenes.html">
+                <h2>BabylonJS scenes</h2>
+                <p>Explore the 3D environments and mission.</p>
+                <span>View scenes →</span>
+            </a>
+        </section>
+        <p class="extra-link">Want a quick game? <a href="snake/snake.html">Play Snake</a></p>
+    </main>
+    <footer>JavaScript Games course · <a href="about.html">About this portfolio</a></footer>
 </body>
-
 </html>

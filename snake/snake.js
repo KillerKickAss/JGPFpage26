@@ -1,111 +1,158 @@
-var blockSize = 20;
-var rows = 40;
-var cols = 40;
+const BLOCK_SIZE = 20;
+const ROWS = 40;
+const COLS = 40;
+const STEP_MS = 115;
 
-var board;
-var context;
+const board = document.getElementById("board");
+const context = board.getContext("2d");
+const scoreOutput = document.getElementById("score");
+const messageOutput = document.getElementById("gameMessage");
+let headX;
+let headY;
+let snakeBody;
+let velocityX;
+let velocityY;
+let fruitX;
+let fruitY;
+let score;
+let gameOver;
+let gameStarted;
+let gameTimer;
 
-var snakex;
-var snakey;
-
-var snakeBody = [];
-
-var velocityx;
-var velocityy;
-
-var fruitx;
-var fruity;
-
-var gameOver = false;
-
-window.onload = function () {
-    board = document.getElementById("board");
-    board.height=rows*blockSize;
-    board.width=cols*blockSize;
-    context = board.getContext("2d");
-
-    document.addEventListener("keydown", handleKey);
-
-    resetGame();
-    update();
-}
-
-function resetGame(){
-    velocityx = 0;
-    velocityy = 0;
+function resetGame() {
+    if (gameTimer) window.clearInterval(gameTimer);
+    headX = Math.floor(COLS / 2) * BLOCK_SIZE;
+    headY = Math.floor(ROWS / 2) * BLOCK_SIZE;
+    snakeBody = [
+        [headX - BLOCK_SIZE * 2, headY],
+        [headX - BLOCK_SIZE, headY]
+    ];
+    velocityX = 0;
+    velocityY = 0;
+    score = 0;
     gameOver = false;
+    gameStarted = false;
+    scoreOutput.textContent = "0";
+    messageOutput.textContent = "Choose a direction to start.";
     spawnFruit();
-    spawnSnake();
+    draw();
+    gameTimer = window.setInterval(update, STEP_MS);
 }
 
-function update(){
-    for(let i = snakeBody.length -1; i > 0; i--){
-        snakeBody[i] = snakeBody[i -1];
+function spawnFruit() {
+    const freeCells = [];
+    for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+            const x = col * BLOCK_SIZE;
+            const y = row * BLOCK_SIZE;
+            const isHead = x === headX && y === headY;
+            const isBody = snakeBody.some(([bodyX, bodyY]) => bodyX === x && bodyY === y);
+            if (!isHead && !isBody) freeCells.push([x, y]);
+        }
+    }
+    if (freeCells.length === 0) {
+        finishGame("You filled the whole board. You win!");
+        return;
+    }
+    [fruitX, fruitY] = freeCells[Math.floor(Math.random() * freeCells.length)];
+}
+
+function update() {
+    if (gameOver || !gameStarted) return;
+
+    const nextX = headX + velocityX * BLOCK_SIZE;
+    const nextY = headY + velocityY * BLOCK_SIZE;
+    const eatsFruit = nextX === fruitX && nextY === fruitY;
+    const bodyToCheck = eatsFruit ? snakeBody : snakeBody.slice(1);
+    const hitsBody = bodyToCheck.some(([x, y]) => x === nextX && y === nextY);
+    const hitsWall = nextX < 0 || nextX >= board.width || nextY < 0 || nextY >= board.height;
+
+    if (hitsWall || hitsBody) {
+        finishGame("Game over. Press restart to try again.");
+        return;
     }
 
-    if(snakeBody.length)snakeBody[0] =[snakex, snakey];
+    snakeBody.push([headX, headY]);
+    if (!eatsFruit) snakeBody.shift();
+    headX = nextX;
+    headY = nextY;
 
-    snakex += velocityx * blockSize;
-    snakey += velocityy * blockSize;
-
-    if(snakex == fruitx && snakey == fruity){
-        snakeBody.push([snakex, snakey]);
+    if (eatsFruit) {
+        score++;
+        scoreOutput.textContent = String(score);
+        messageOutput.textContent = "Nice! Keep collecting fruit.";
         spawnFruit();
     }
-
     draw();
 }
 
-function draw(){
-    //board
-    context.fillStyle = "black";
+function finishGame(message) {
+    gameOver = true;
+    messageOutput.textContent = message;
+    draw();
+}
+
+function drawCell(x, y, color, inset = 2) {
+    context.fillStyle = color;
+    context.fillRect(
+        x + inset,
+        y + inset,
+        BLOCK_SIZE - inset * 2,
+        BLOCK_SIZE - inset * 2
+    );
+}
+
+function draw() {
+    context.fillStyle = "#091521";
     context.fillRect(0, 0, board.width, board.height);
 
-    //fruit
-    context.fillStyle = "red";
-    context.fillRect(fruitx, fruity, blockSize, blockSize);
+    context.strokeStyle = "rgba(126, 171, 201, 0.08)";
+    context.lineWidth = 1;
+    for (let x = 0; x <= board.width; x += BLOCK_SIZE) {
+        context.beginPath();
+        context.moveTo(x, 0);
+        context.lineTo(x, board.height);
+        context.stroke();
+    }
+    for (let y = 0; y <= board.height; y += BLOCK_SIZE) {
+        context.beginPath();
+        context.moveTo(0, y);
+        context.lineTo(board.width, y);
+        context.stroke();
+    }
 
-    //snake
-    context.fillStyle = "lime";
-    context.fillRect(snakex, snakey, blockSize, blockSize);
+    drawCell(fruitX, fruitY, "#ff6b68", 3);
+    snakeBody.forEach(([x, y]) => drawCell(x, y, "#41c9a6", 2));
+    drawCell(headX, headY, "#a9f078", 2);
 
-    //snake body
-    for(let i = 0; i < snakeBody.length; i++){
-        context.fillRect(snakeBody[i][0], snakeBody[i][1], blockSize, blockSize)
+    if (gameOver) {
+        context.fillStyle = "rgba(3, 9, 16, 0.74)";
+        context.fillRect(0, 0, board.width, board.height);
+        context.fillStyle = "#ffffff";
+        context.textAlign = "center";
+        context.font = "bold 40px Segoe UI, Arial, sans-serif";
+        context.fillText(score === ROWS * COLS - 3 ? "You win!" : "Game over", board.width / 2, board.height / 2);
     }
 }
 
-function spawnFruit(){
-    fruitx = Math.floor(Math.random()*cols)*blockSize;
-    fruity = Math.floor(Math.random()*rows)*blockSize;
-    for(const seg of snakeBody){
-        if (seg[0]==foodx&&seg[1]==foody){
-            spawnFruit();
-            return;
-        }
-    }
+function handleKey(event) {
+    const directions = {
+        ArrowUp: [0, -1], KeyW: [0, -1],
+        ArrowDown: [0, 1], KeyS: [0, 1],
+        ArrowLeft: [-1, 0], KeyA: [-1, 0],
+        ArrowRight: [1, 0], KeyD: [1, 0]
+    };
+    const direction = directions[event.code];
+    if (!direction) return;
+    event.preventDefault();
+    const [nextX, nextY] = direction;
+    if (nextX === -velocityX && nextY === -velocityY) return;
+    velocityX = nextX;
+    velocityY = nextY;
+    gameStarted = true;
+    messageOutput.textContent = "Collect the fruit and avoid the walls and your tail.";
 }
 
-function spawnSnake(){
-    do{
-    snakex = Math.floor(Math.random()*cols)*blockSize;
-    snakey = Math.floor(Math.random()*rows)*blockSize;
-    }while(snakex == fruitx || snakey == fruity);
-}
-
-function handleKey(e){
-    if(e.code == "ArrowUp" && velocityy != 1){
-        velocityx = 0;
-        velocityy = -1;
-    }else if(e.code == "ArrowDown" && velocityy != -1){
-        velocityx = 0;
-        velocityy = 1;
-    }else if(e.code == "ArrowLeft" && velocityx != 1){
-        velocityx = -1;
-        velocityy = 0;
-    }else if(e.code == "ArrowRight"&& velocityx != -1){
-        velocityx = 1;
-        velocityy = 0;
-    }
-    update();
-}
+window.addEventListener("keydown", handleKey);
+document.getElementById("restartGame").addEventListener("click", resetGame);
+resetGame();

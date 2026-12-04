@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 5 - WebGL and Loops</title>
+    <link rel="stylesheet" href="../lab.css">
+    <script src="js/main.js" defer></script>
+</head>
+<body>
+    <header class="lab-header">
+        <a href="../learning.html">← Learning path</a>
+        <p class="eyebrow">Week 5 · WebGL and TypeScript</p>
+        <h1>See what the browser draws</h1>
+        <p>A small WebGL triangle, plus loop and calculation exercises.</p>
+    </header>
+    <main class="lab-grid">
+        <section class="lab-card wide-card">
+            <h2>WebGL triangle</h2>
+            <p>This uses a WebGL context, vertex and fragment shaders, a buffer, and a draw call.</p>
+            <canvas id="webglCanvas" width="720" height="360" aria-label="A coloured triangle drawn with WebGL"></canvas>
+            <p id="webglStatus" class="result" aria-live="polite">Preparing WebGL…</p>
+        </section>
+        <section class="lab-card">
+            <h2>Numbers 1–20</h2>
+            <button id="showNumbers" type="button">Generate the list</button>
+            <ol id="numberList" class="number-list"></ol>
+        </section>
+        <section class="lab-card">
+            <h2>Sum of 1–15</h2>
+            <button id="sumNumbers" type="button">Calculate the sum</button>
+            <p id="sumOutput" class="result" aria-live="polite">Expected result: 120.</p>
+        </section>
+        <section class="lab-card wide-card">
+            <h2>TypeScript versions</h2>
+            <p>Typed versions of the loop and sum exercises are in <code>TS/main.ts</code>.</p>
+            <pre><code>const numbers: number[] = [];
+for (let number = 1; number &lt;= 20; number++) numbers.push(number);
+
+const total: number = Array.from({ length: 15 }, (_, i) =&gt; i + 1)
+    .reduce((sum, number) =&gt; sum + number, 0);</code></pre>
+            <p>For more practice, see the <a href="https://www.typescriptlang.org/docs/handbook/intro.html" target="_blank" rel="noopener noreferrer">TypeScript Handbook</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/Tutorial/Getting_started_with_WebGL" target="_blank" rel="noopener noreferrer">MDN’s WebGL tutorial</a>.</p>
+        </section>
+    </main>
+    <footer class="lab-footer">Week 5 practice · JavaScript Games</footer>
+</body>
+</html>

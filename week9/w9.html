@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 9 - Rover Controls</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
+    <script src="js/main.js" defer></script>
+</head>
+<body>
+    <main class="game-shell">
+        <header class="game-heading">
+            <p class="eyebrow">Week 9 · BabylonJS · Element 4</p>
+            <h1>Mars Rover Training</h1>
+            <p>Drive around the course, avoid the barriers, and collect all five samples.</p>
+        </header>
+        <section class="game-hud" aria-live="polite">
+            <span id="sampleCount">Samples: 0 / 5</span>
+            <span id="gameMessage">Start the mission to begin.</span>
+            <button id="audioToggle" type="button" aria-pressed="false">Audio: off</button>
+        </section>
+        <div class="play-area">
+            <canvas id="renderCanvas" aria-label="Interactive rover training course"></canvas>
+            <section id="missionMenu" class="mission-menu" aria-labelledby="menuTitle">
+                <div>
+                    <p class="eyebrow">Element 4 · GUI, audio and interaction</p>
+                    <h2 id="menuTitle">Ready for the mission?</h2>
+                    <p>Drive the course, avoid the rocks and recover all five samples. Audio starts off; turn it on with the sound button above.</p>
+                    <button id="startMission" type="button">Start mission</button>
+                </div>
+            </section>
+        </div>
+        <div class="touch-controls" aria-label="Touch rover controls">
+            <button type="button" data-key="ArrowUp" aria-label="Drive forward">▲</button>
+            <div>
+                <button type="button" data-key="ArrowLeft" aria-label="Turn left">◀</button>
+                <button type="button" data-key="ArrowDown" aria-label="Drive backward">▼</button>
+                <button type="button" data-key="ArrowRight" aria-label="Turn right">▶</button>
+            </div>
+        </div>
+        <p class="game-hint">WASD / arrow keys · Drag to look around · Collect the glowing samples</p>
+    </main>
+</body>
+</html>
+
+

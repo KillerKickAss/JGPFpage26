@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="How the Week 10 BabylonJS mission scenes work.">
+    <title>Element 5 Documentation | JSGF Portfolio</title>
+    <link rel="stylesheet" href="site.css">
+    <style>
+        .documentation { max-width: 780px; }
+        .documentation section { margin: 30px 0; }
+        .documentation h2 { margin-bottom: 10px; font-size: 1.45rem; }
+        .documentation p, .documentation li { color: #52616b; line-height: 1.65; }
+        pre { overflow-x: auto; padding: 16px; border-radius: 6px; background: #202b36; color: #eff6f8; font-size: .9rem; line-height: 1.5; }
+        code { font-family: Consolas, "Courier New", monospace; }
+        .documentation p code { padding: 2px 5px; border-radius: 4px; background: #263441; color: #e6edf3; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html">JSGF Portfolio</a>
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="learning.html">Weeks</a>
+            <a href="scenes.html">Scenes</a>
+            <a aria-current="page" href="documentation.html">Documentation</a>
+        </nav>
+    </header>
+    <main class="section-wrap page-main documentation">
+        <p class="eyebrow">BabylonJS · Element 5</p>
+        <h1>Mission Control</h1>
+        <p class="page-intro">This page explains how the original mission scenes are organised, how the player completes the mission, and how the interface and sound respond to the player.</p>
+
+        <section>
+            <h2>Scene idea and play flow</h2>
+            <p>The project is a short Mars sample-recovery game. The player starts at a mission-control menu, launches a rover mission, collects three glowing samples, then drives to the extraction zone to finish the mission. The menu and mission are two separate original scenes; a third scene gives the player a clear ending.</p>
+            <ol>
+                <li>Choose whether to enable audio, then select <strong>Launch mission</strong>.</li>
+                <li>Drive the rover with W, A, S, D or the arrow keys. Rocks block its path.</li>
+                <li>Drive close to each glowing sample to collect it. The counter and sound cue respond to each pickup.</li>
+                <li>After collecting all three samples, follow the green trail and drive into the extraction ring. Then select <strong>Return to menu</strong> to play again.</li>
+            </ol>
+            <p><a class="text-link" href="week10/w10.html">Open Mission Control</a></p>
+        </section>
+
+        <section>
+            <h2>How scene switching works</h2>
+            <p>Each scene is created once and stored in an array. Switching scenes detaches the previous camera from the canvas, activates the selected scene, and attaches its camera. Starting the mission also resets its rover and sample count.</p>
+            <pre><code>function switchScene(sceneIndex) {
+    if (activeScene &amp;&amp; activeScene.activeCamera) {
+        activeScene.activeCamera.detachControl();
+    }
+    activeScene = scenes[sceneIndex];
+    if (activeScene &amp;&amp; activeScene.activeCamera) {
+        activeScene.activeCamera.attachControl(canvas, true);
+    }
+    if (sceneIndex === 1) resetMission();
+}</code></pre>
+            <p>This keeps each scene’s camera and interface together. It also avoids rebuilding the game every time the player returns to the menu.</p>
+        </section>
+
+        <section>
+            <h2>Two-stage sample recovery objective</h2>
+            <p>The mission checks the rover’s distance from each sample while it is driving. When a sample is close enough, that sample is hidden, the counter increases, and a sound cue plays if audio is enabled. The final pickup changes the objective to extraction; the rover must reach the green beacon before the completion scene opens.</p>
+            <pre><code>const roverIsDriving = forward !== 0;
+samples.forEach((sample) =&gt; {
+    if (!sample || !sample.isEnabled() || !roverIsDriving) return;
+    const distanceX = player.position.x - sample.position.x;
+    const distanceZ = player.position.z - sample.position.z;
+    const closeEnough = Math.hypot(distanceX, distanceZ) &lt; 1.2;
+    if (closeEnough) {
+        sample.setEnabled(false);
+        missionSamples++;
+        playCue(520 + missionSamples * 120);
+        missionStatus.text = missionSamples === 3
+            ? &quot;All samples recovered — return to the green extraction zone.&quot;
+            : &quot;Samples recovered: &quot; + missionSamples + &quot; / 3&quot;;
+    }
+});
+
+if (missionSamples === 3) {
+    const distanceToExtraction = BABYLON.Vector2.Distance(
+        new BABYLON.Vector2(player.position.x, player.position.z),
+        new BABYLON.Vector2(extractionPosition.x, extractionPosition.z)
+    );
+    if (distanceToExtraction &lt; 2.4) {
+        playCue(880);
+        switchScene(2);
+    }
+}</code></pre>
+            <p>The visible counter gives immediate feedback, while hiding collected samples prevents double-counting. Reaching extraction is a separate trigger, so completing collection does not end the mission early.</p>
+        </section>
+
+        <section>
+            <h2>Menu, status and sound</h2>
+            <p>Babylon GUI builds the menu buttons, mission counter, and return controls. The counter is updated by the sample event. Audio begins off. When the player turns it on, a quiet synthesized background tone plays; button presses and sample pickups add short sound cues. Turning audio off fades the background tone and stops new cues.</p>
+            <p>The sound is generated with the browser’s Web Audio API, so this scene does not depend on a recorded music file. The audio toggle is available from the menu and during the mission.</p>
+        </section>
+
+        <section>
+            <h2>Code organisation</h2>
+            <ul>
+                <li><code>createMenuScene()</code> creates the title, planet model, menu buttons and audio control.</li>
+                <li><code>createMissionScene()</code> creates the rover, rocks, samples, controls, HUD and pickup logic.</li>
+                <li><code>createVictoryScene()</code> creates the completion screen and replay route.</li>
+                <li><code>switchScene()</code> changes the active scene and prepares the mission when needed.</li>
+                <li><code>toggleAudio()</code> controls the initially disabled ambient sound; <code>playCue()</code> plays short event sounds.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Assets and tools</h2>
+            <p>The rover, rocks, samples, menu planet, and completion beacon are built from BabylonJS meshes in the project code. The interface uses Babylon GUI. Sound effects and ambience are synthesized in JavaScript, so no third-party image, model, or audio assets are used in Element 5. The BabylonJS engine and GUI library are loaded from the BabylonJS CDN in <code>week10/w10.html</code>.</p>
+        </section>
+    </main>
+    <footer>Element 5 documentation · <a href="about.html">About this portfolio</a></footer>
+</body>
+</html>
+
+
+

@@ -1,38 +1,51 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <title>Jupiter</title>
-    <link rel="stylesheet" type="text/css" href="public/CSS/styles.css">
-    <script src="public/JS/main.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A short introduction to Jupiter, the largest planet in our solar system.">
+    <title>Jupiter | Solar System Explorer</title>
+    <link rel="stylesheet" href="public/CSS/styles.css">
+    <script src="public/JS/main.js" defer></script>
 </head>
-
 <body>
-    <h1>First Level Heading</h1>
-    <p>opening paragraph</p>
-    <h2>seccond level heading</h2>
-    <h3>third level heading</h3>
-    <p>Intersting Facts about Jupiter.</p>
-    <img src="public/assets/jupiterMain.jpg" alt="an ai image of jupiter">
-
-    <a href="https://en.wikipedia.org/wiki/Jupiter" target="_blank">learn more about Jupiter</a>
-    <br>
-
-    <button onclick="myFunction()">Jupiter Effect</button>
-
-    <ul>
-        <li>jupiter is the largest planet in out solar system</li>
-        <li>juipiter has a strong magnetic feild</li>
-        <li>jupiter has at least 79 moons</li>
-        <li>jupiter is known for its gread red spot a hiant storm has been ragin for centuries</li>
-    </ul>
-
-    <ol>
-        <li>jupiter is a has hiant</li>
-        <li>huipter has a very short day lasting only abnout 10 hours</li>
-        <li>jupiters atmosphere is mostly made up of hydrogen and helium</li>
-    </ol>
-
+    <header class="page-header">
+        <a class="brand" href="../index.html">Solar System Explorer</a>
+        <nav aria-label="Page navigation">
+            <a href="../index.html">Portfolio home</a>
+            <a href="info.html">More information</a>
+            <a href="../scenes.html">BabylonJS scenes</a>
+        </nav>
+    </header>
+    <main class="jupiter-page">
+        <section class="jupiter-hero">
+            <div>
+                <p class="eyebrow">Planet profile</p>
+                <h1>Jupiter</h1>
+                <p>Meet the largest planet in our solar system: a gas giant with turbulent cloud bands and a long-lived Great Red Spot.</p>
+                <a class="learn-link" href="https://en.wikipedia.org/wiki/Jupiter" target="_blank" rel="noopener noreferrer">Read more about Jupiter</a>
+            </div>
+            <img src="public/assets/jupiterMain.jpg" alt="Illustrated overview of Jupiter and its moons">
+        </section>
+        <section class="facts-panel">
+            <div>
+                <p class="eyebrow">Quick facts</p>
+                <h2>A world of extremes</h2>
+            </div>
+            <ul>
+                <li>Jupiter is the largest planet in our solar system.</li>
+                <li>Its magnetic field is especially strong.</li>
+                <li>The Great Red Spot is a huge storm that has lasted for centuries.</li>
+                <li>Jupiter has a large family of moons, including Europa and Ganymede.</li>
+                <li>A day on Jupiter lasts about ten hours.</li>
+                <li>Its atmosphere is mostly hydrogen and helium.</li>
+            </ul>
+        </section>
+        <section class="next-panel">
+            <div><p class="eyebrow">Keep exploring</p><h2>Take a look inside the 3D project</h2></div>
+            <button type="button" onclick="myFunction()">Explore the BabylonJS scenes</button>
+        </section>
+    </main>
+    <footer class="page-footer">Week 2 web exercise · JavaScript Games</footer>
 </body>
-
 </html>

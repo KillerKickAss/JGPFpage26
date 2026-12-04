@@ -1,20 +1,68 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <meta>
-    <meta>
-    <title></title>
-    <link>
-    <script></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 4 - JavaScript Fundamentals</title>
+    <link rel="stylesheet" href="../lab.css">
+    <script src="js/main.js" defer></script>
 </head>
-
 <body>
-    <header>
-        <menu></menu>
-        <article></article>
-        <footer></footer>
+    <header class="lab-header">
+        <a href="../learning.html">← Learning path</a>
+        <p class="eyebrow">Week 4 · JavaScript fundamentals</p>
+        <h1>Make the page respond</h1>
+        <p>Practice dates, functions, objects, classes, and simple calculations.</p>
     </header>
+    <main class="lab-grid">
+        <section class="lab-card">
+            <h2>Write to a text area</h2>
+            <label for="lessonOutput">Output</label>
+            <textarea id="lessonOutput" rows="3" readonly></textarea>
+            <button id="writeOutput" type="button">Write a message</button>
+        </section>
+        <section class="lab-card">
+            <h2>Date and time</h2>
+            <p id="dateOutput" aria-live="polite">The page time will appear here.</p>
+            <button id="showDate" type="button">Update date and time</button>
+        </section>
+        <section class="lab-card">
+            <h2>Button alert</h2>
+            <p>Show the practice alert only when the button is pressed.</p>
+            <button id="showAlert" type="button">Show alert</button>
+        </section>
+        <section class="lab-card">
+            <h2>Fruit shop · 25% off</h2>
+            <ul><li>6 apples · £2.00</li><li>Grapes · £3.00</li><li>12 oranges · £3.00</li></ul>
+            <button data-discount="fruit" type="button">Calculate discounted total</button>
+            <p id="fruitTotal" class="result" aria-live="polite">Press the button to calculate.</p>
+        </section>
+        <section class="lab-card">
+            <h2>Joe’s shop · 40% off</h2>
+            <ul class="compact-list">
+                <li>Milk £0.90</li><li>Bread £0.85</li><li>Cold meat £1.75</li><li>Eggs £1.10</li>
+                <li>Cake £1.50</li><li>Carrots £0.70</li><li>Potatoes £1.50</li><li>Cheese £2.60</li>
+                <li>Fish £3.25</li><li>Bacon £1.60</li>
+            </ul>
+            <button data-discount="joe" type="button">Apply Joe’s voucher</button>
+            <p id="joeTotal" class="result" aria-live="polite">Press the button to calculate.</p>
+        </section>
+        <section class="lab-card">
+            <h2>Objects and a class</h2>
+            <p>A five-property planet object and two objects made from one class.</p>
+            <button id="showPlanets" type="button">Show object properties</button>
+            <ul id="planetOutput" class="result-list" aria-live="polite"></ul>
+        </section>
+        <section class="lab-card">
+            <h2>Roll a die</h2>
+            <p id="diceResult" class="dice" aria-live="polite">—</p>
+            <button id="rollDice" type="button">Roll 1–6</button>
+        </section>
+        <section class="lab-card note-card">
+            <h2>TypeScript companion</h2>
+            <p>The typed version of the object and class examples is in <code>TS/main.ts</code>. The page uses JavaScript so it runs directly in the browser.</p>
+        </section>
+    </main>
+    <footer class="lab-footer">Week 4 practice · JavaScript Games</footer>
 </body>
-
 </html>

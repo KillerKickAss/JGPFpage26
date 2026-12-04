@@ -1,0 +1,11 @@
+:root { color-scheme: dark; font-family: "Segoe UI", Arial, sans-serif; background: #101a1b; color: #eef7ed; }
+* { box-sizing: border-box; }
+html, body { width: 100%; min-height: 100%; margin: 0; }
+body { min-height: 100vh; }
+.scene-shell { width: min(1200px, 100%); min-height: 100vh; margin: 0 auto; padding: 24px clamp(16px, 4vw, 44px) 20px; display: flex; flex-direction: column; }
+.scene-heading .eyebrow { margin: 0 0 8px; color: #bfe28b; font-size: .75rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+.scene-heading h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.4rem); }
+.scene-heading p:last-child { margin: 8px 0 0; color: #c7d8c4; }
+#renderCanvas { display: block; flex: 1; width: 100%; min-height: 430px; margin-top: 16px; outline: none; touch-action: none; }
+.scene-hint { margin: 6px 0 0; color: #b1c5ac; font-size: .88rem; text-align: center; }
+@media (max-width: 600px) { #renderCanvas { min-height: 360px; } }

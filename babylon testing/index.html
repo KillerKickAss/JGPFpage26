@@ -1,10 +1,23 @@
-<!DOCTYPE html><html>
-    <head>
-        <link rel="stylesheet" href="css/style.css">
-        <script src="https://cdn.babylonjs.com/babylon.js"></script>
-        <script src="js/script.js"></script>
-    </head>
-    <body>
-        <canvas id="theCanvas"></canvas>
-    </body>
-    </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BabylonJS - First Scene</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
+    <script src="https://cdn.babylonjs.com/materialsLibrary/babylon.gridMaterial.js"></script>
+    <script src="js/script.js" defer></script>
+</head>
+<body>
+    <main class="scene-shell">
+        <header class="scene-heading">
+            <p class="eyebrow">BabylonJS practice</p>
+            <h1>First Scene</h1>
+            <p>Explore the shapes. Drag to look around and scroll to zoom.</p>
+        </header>
+        <canvas id="theCanvas" aria-label="Interactive 3D scene"></canvas>
+        <p class="scene-hint">Drag to orbit · Scroll to zoom</p>
+    </main>
+</body>
+</html>

@@ -1,24 +1,85 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <title>Document</title>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-        crossorigin="anonymous"></script>
+    <meta name="description" content="A responsive Bootstrap 5 page exploring three planets.">
+    <title>Week 3 - Bootstrap Solar System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-    <div class="container-fluid py-5 text-start text-sm-center" style="background-color: #a5bfbf;">
-        <h1 class="display-5 fw-bold">my first bootstrap page</h1>
-        <p class="col-md-8 fs-4">resize this page to see responsive effects.</p>
-    </div>
-</body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="../index.html">Solar System Explorer</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="w3.html">Home</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#planets" role="button" data-bs-toggle="dropdown" aria-expanded="false">Planets</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#earth">Earth</a></li>
+                            <li><a class="dropdown-item" href="#jupiter">Jupiter</a></li>
+                            <li><a class="dropdown-item" href="#mars">Mars</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="../scenes.html">3D scenes</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
 
+    <header class="intro py-5 text-center">
+        <div class="container py-lg-4">
+            <p class="text-uppercase fw-semibold small mb-2">Week 3 · Bootstrap 5 practice</p>
+            <h1 class="display-4 fw-bold">Choose your next world</h1>
+            <p class="lead mx-auto mt-3">A responsive splash page built with Bootstrap containers, navigation, a carousel, and cards.</p>
+        </div>
+    </header>
+
+    <main class="container pb-5">
+        <section aria-label="Featured planets">
+            <div id="planetCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#planetCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Earth"></button>
+                    <button type="button" data-bs-target="#planetCarousel" data-bs-slide-to="1" aria-label="Jupiter"></button>
+                    <button type="button" data-bs-target="#planetCarousel" data-bs-slide-to="2" aria-label="Mars"></button>
+                </div>
+                <div class="carousel-inner rounded-4">
+                    <div class="carousel-item active">
+                        <img src="../week2/public/assets/earth.jpg" class="d-block w-100" alt="Illustrated Earth and its orbit">
+                        <div class="carousel-caption"><span>Home world</span><h2>Earth</h2><p>Our blue planet, with oceans, continents, and one natural moon.</p></div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="../week2/public/assets/jupiterMain.jpg" class="d-block w-100" alt="Illustrated Jupiter and its moons">
+                        <div class="carousel-caption"><span>Gas giant</span><h2>Jupiter</h2><p>A giant planet with dramatic cloud bands and a family of moons.</p></div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="../week2/public/assets/mars.jpeg" class="d-block w-100" alt="Illustrated Mars exploration scene">
+                        <div class="carousel-caption"><span>Next destination</span><h2>Mars</h2><p>A rocky world that inspires rovers, outposts, and exploration.</p></div>
+                    </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#planetCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+                <button class="carousel-control-next" type="button" data-bs-target="#planetCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
+            </div>
+        </section>
+
+        <section id="planets" class="pt-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+                <div><p class="text-uppercase fw-semibold small text-info mb-1">Three places to explore</p><h2 class="h1 mb-0">Pick a destination</h2></div>
+                <a class="btn btn-outline-info" href="../scenes.html">Open the BabylonJS scenes</a>
+            </div>
+            <div class="row g-4 mt-1">
+                <article id="earth" class="col-md-4"><div class="card h-100 shadow-sm"><img src="../week2/public/assets/earth.jpg" class="card-img-top" alt="Earth infographic"><div class="card-body"><h3 class="h4 card-title">Earth</h3><p class="card-text">Explore the world we call home and the systems that keep it moving.</p></div></div></article>
+                <article id="jupiter" class="col-md-4"><div class="card h-100 shadow-sm"><img src="../week2/public/assets/jupiterMain.jpg" class="card-img-top" alt="Jupiter infographic"><div class="card-body"><h3 class="h4 card-title">Jupiter</h3><p class="card-text">Look at the largest planet and its powerful storms.</p><a href="../week2/w2.html" class="btn btn-primary">Read the Jupiter page</a></div></div></article>
+                <article id="mars" class="col-md-4"><div class="card h-100 shadow-sm"><img src="../week2/public/assets/mars.jpeg" class="card-img-top" alt="Mars exploration infographic"><div class="card-body"><h3 class="h4 card-title">Mars</h3><p class="card-text">Continue into the environment and rover scenes.</p><a href="../week8/w8.html" class="btn btn-primary">Visit the Mars scene</a></div></div></article>
+            </div>
+        </section>
+    </main>
+    <footer class="container pb-4 text-center text-secondary">Week 3 Bootstrap exercise · JavaScript Games</footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+</body>
 </html>

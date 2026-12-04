@@ -1,15 +1,23 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <title>My First Scene</title>
-    <link rel="stylesheet" href="CSS/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 7 - Outdoor Environment</title>
+    <link rel="stylesheet" href="css/style.css">
     <script src="https://cdn.babylonjs.com/babylon.js"></script>
-    <script src="JS/main.js" defer></script>
+    <script src="js/main.js" defer></script>
 </head>
-
 <body>
-    <canvas id="renderCanvas"></canvas>
+    <main class="scene-shell">
+        <header class="scene-heading">
+            <p class="eyebrow">Week 7 · BabylonJS · Element 2</p>
+            <h1>Village Valley</h1>
+            <p>A hillside village with five cottages, cobbled lanes, height-map terrain, a skybox and birdsong.</p>
+        </header>
+        <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false">Birdsong: off</button>
+        <canvas id="renderCanvas" aria-label="Interactive village valley environment"></canvas>
+        <p class="scene-hint">Drag to orbit · Scroll to zoom · Select the button to toggle birdsong</p>
+    </main>
 </body>
-
 </html>

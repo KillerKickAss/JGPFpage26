@@ -1,20 +1,24 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <meta>
-    <meta>
-    <title></title>
-    <link>
-    <script></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 8 - Animated Character</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
+    <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+    <script src="js/main.js" defer></script>
 </head>
-
 <body>
-    <header>
-        <menu></menu>
-        <article></article>
-        <footer></footer>
-    </header>
+    <main class="scene-shell">
+        <header class="scene-heading">
+            <p class="eyebrow">Week 8 · BabylonJS · Element 3</p>
+            <h1>Valley Explorer</h1>
+            <p>Guide the animated character through a small glTF nature scene.</p>
+        </header>
+        <canvas id="renderCanvas" aria-label="Playable animated character in a forest"></canvas>
+        <p id="sceneStatus" class="scene-hint" role="status">Loading the character and forest…</p>
+        <p class="scene-hint">Move with WASD or the arrow keys · Trees block movement · Drag to orbit</p>
+    </main>
 </body>
-
 </html>
