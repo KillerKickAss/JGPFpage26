@@ -25,6 +25,11 @@
         camera.lowerBetaLimit = 0.65;
         camera.upperBetaLimit = 1.4;
         camera.wheelDeltaPercentage = 0.01;
+        camera.keysUp = [];
+        camera.keysDown = [];
+        camera.keysLeft = [];
+        camera.keysRight = [];
+        camera.inputs.removeByType("ArcRotateCameraKeyboardMoveInput");
         return camera;
     }
 
