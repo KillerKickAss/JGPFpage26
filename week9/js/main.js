@@ -16,6 +16,11 @@
         "follow camera", -Math.PI / 2.2, 1.05, 12,
         new BABYLON.Vector3(0, 0.5, 0), scene
     );
+    camera.keysUp = [];
+    camera.keysDown = [];
+    camera.keysLeft = [];
+    camera.keysRight = [];
+    camera.inputs.removeByType("ArcRotateCameraKeyboardMoveInput");
     camera.attachControl(canvas, true);
     camera.lowerRadiusLimit = 8;
     camera.upperRadiusLimit = 17;

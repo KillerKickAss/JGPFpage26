@@ -9,6 +9,11 @@
     scene.clearColor = new BABYLON.Color4(0.55, 0.76, 0.9, 1);
 
     const camera = new BABYLON.ArcRotateCamera("camera", -Math.PI / 2, 1.06, 22, new BABYLON.Vector3(0, 1.5, 0), scene);
+    camera.keysUp = [];
+    camera.keysDown = [];
+    camera.keysLeft = [];
+    camera.keysRight = [];
+    camera.inputs.removeByType("ArcRotateCameraKeyboardMoveInput");
     camera.attachControl(canvas, true);
     camera.lowerRadiusLimit = 8;
     camera.upperRadiusLimit = 36;
