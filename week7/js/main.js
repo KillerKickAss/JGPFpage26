@@ -109,6 +109,23 @@
 
         let spriteTemplate = null;
         const clearings = houseLayout.map(({ x, z }) => [x * 3, z * 3]);
+        const villagePathSegments = [
+            [[7, -29], [7, 29]],
+            [[-29, -1], [7, 9]],
+            [[7, 9], [24, 29]],
+            [[-29, 1], [7, -9]],
+            [[7, -9], [24, -29]]
+        ];
+        function distanceToSegment(x, z, start, end) {
+            const dx = end[0] - start[0];
+            const dz = end[1] - start[1];
+            const lengthSquared = dx * dx + dz * dz;
+            const projection = BABYLON.Scalar.Clamp(
+                ((x - start[0]) * dx + (z - start[1]) * dz) / lengthSquared,
+                0, 1
+            );
+            return Math.hypot(x - (start[0] + projection * dx), z - (start[1] + projection * dz));
+        }
         const bark = new BABYLON.StandardMaterial("tree bark", scene);
         bark.diffuseColor = new BABYLON.Color3(0.48, 0.32, 0.18);
         bark.emissiveColor = new BABYLON.Color3(0.1, 0.06, 0.025);
@@ -116,10 +133,17 @@
         leaves.diffuseColor = new BABYLON.Color3(0.42, 0.68, 0.25);
         leaves.emissiveColor = new BABYLON.Color3(0.16, 0.22, 0.07);
 
-        for (let i = 0; i < 72; i++) {
+        for (let i = 0; i < 180; i++) {
             const x = Math.sin(i * 9.37) * 68;
             const z = Math.cos(i * 4.21) * 68;
-            if ((Math.abs(x) < 9 && Math.abs(z) < 9) || clearings.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 9)) continue;
+            const onVillagePath = villagePathSegments.some(([start, end]) =>
+                distanceToSegment(x, z, start, end) < 5
+            );
+            if (
+                (Math.abs(x) < 9 && Math.abs(z) < 9) ||
+                clearings.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 9) ||
+                onVillagePath
+            ) continue;
             const y = ground.getHeightAtCoordinates(x, z);
 
             const sprite = spriteTemplate
