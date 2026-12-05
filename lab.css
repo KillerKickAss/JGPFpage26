@@ -23,7 +23,7 @@ h1 { margin: 0; font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1; }
 .note-card { align-self: start; }
 .wide-card { grid-column: 1 / -1; }
 #webglCanvas { display: block; width: 100%; max-height: 360px; border: 1px solid #284155; border-radius: 10px; }
-.number-list { display: flex; flex-wrap: wrap; gap: 8px 24px; max-height: 180px; overflow: auto; }
+.number-list { display: flex; flex-wrap: wrap; gap: 8px 24px; max-height: 180px; overflow: auto; list-style: none; padding-left: 0; }
 pre { overflow-x: auto; padding: 16px; border-radius: 10px; background: #08111d; color: #d8e8f6; }
 .lab-footer { padding: 18px 0; color: #90a6b9; font-size: 0.85rem; }
 @media (max-width: 700px) { .lab-grid { grid-template-columns: 1fr; } .wide-card { grid-column: auto; } }
