@@ -8,6 +8,10 @@ The mission page uses Babylon GUI for the menu, launch button, audio toggle, mis
 
 The page creates three Babylon scenes: the menu, rover mission, and mission-complete screen. GUI buttons switch between the menu and mission. Collecting all three samples activates the extraction objective. Reaching the green extraction ring triggers the completion screen, which has a button back to the menu.
 
+## Visual markers
+
+Cyan faceted crystals mark sample pickups. The extraction point has a green hexagonal pad and ring, and the trail uses flat green arrows to point toward it.
+
 ## Controls and collision flow
 
 Use W/A/S/D or the arrow keys to drive and steer. The rover uses Babylon's mesh collision movement against the ground and rocks. Sample meshes are checked against the rover; each pickup updates the GUI and plays a cue when audio is enabled.

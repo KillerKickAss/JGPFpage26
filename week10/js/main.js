@@ -232,10 +232,11 @@
         sampleMaterial.emissiveColor = new BABYLON.Color3(0.1, 0.7, 1);
         const samples = [];
         [[-8, -3], [1, 8], [8, 1]].forEach(([x, z], index) => {
-            const sample = BABYLON.MeshBuilder.CreateSphere(
-                `mission sample ${index + 1}`, { diameter: 0.65, segments: 16 }, scene
+            const sample = BABYLON.MeshBuilder.CreatePolyhedron(
+                `mission sample ${index + 1}`, { type: 1, size: 0.72 }, scene
             );
-            sample.position.set(x, 0.7, z);
+            sample.position.set(x, 0.72, z);
+            sample.rotation.y = index * 0.65;
             sample.material = sampleMaterial;
             samples.push(sample);
         });
@@ -252,7 +253,7 @@
         extractionRing.material = extractionMaterial;
 
         const extractionPad = BABYLON.MeshBuilder.CreateCylinder(
-            "extraction pad", { diameter: 2.4, height: 0.16, tessellation: 32 }, scene
+            "extraction pad", { diameter: 3.2, height: 0.2, tessellation: 6 }, scene
         );
         extractionPad.position.set(extractionPosition.x, 0.08, extractionPosition.z);
         extractionPad.material = extractionMaterial;
@@ -264,14 +265,25 @@
         extractionLight.intensity = 0.8;
         extractionLight.range = 10;
 
+        const trailMaterial = new BABYLON.StandardMaterial("extraction direction material", scene);
+        trailMaterial.emissiveColor = new BABYLON.Color3(0.5, 1, 0.64);
         [-12, -8].forEach((z, index) => {
-            const marker = BABYLON.MeshBuilder.CreateCylinder(
-                "extraction trail marker " + index,
-                { diameter: 0.48, height: 0.2, tessellation: 16 },
-                scene
+            const shaft = BABYLON.MeshBuilder.CreateBox(
+                "extraction arrow shaft " + index,
+                { width: 0.14, height: 0.08, depth: 0.85 }, scene
             );
-            marker.position.set(0, 0.1, z);
-            marker.material = extractionMaterial;
+            shaft.position.set(0, 0.12, z + 0.05);
+            shaft.material = trailMaterial;
+
+            [-1, 1].forEach((side) => {
+                const arm = BABYLON.MeshBuilder.CreateBox(
+                    "extraction arrow head " + index + " " + side,
+                    { width: 0.14, height: 0.08, depth: 0.46 }, scene
+                );
+                arm.position.set(side * 0.18, 0.12, z - 0.2);
+                arm.rotation.y = side * Math.PI / 4;
+                arm.material = trailMaterial;
+            });
         });
 
         resetMission = () => {
