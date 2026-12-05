@@ -99,23 +99,27 @@
             }
         );
         treeTexture.hasAlpha = true;
+        treeTexture.level = 2.2;
         const spriteMaterial = new BABYLON.StandardMaterial("tree sprite material", scene);
         spriteMaterial.diffuseTexture = treeTexture;
         spriteMaterial.useAlphaFromDiffuseTexture = true;
         spriteMaterial.backFaceCulling = false;
         spriteMaterial.disableLighting = true;
+        spriteMaterial.emissiveColor = new BABYLON.Color3(0.36, 0.42, 0.22);
 
         let spriteTemplate = null;
         const clearings = houseLayout.map(({ x, z }) => [x * 3, z * 3]);
         const bark = new BABYLON.StandardMaterial("tree bark", scene);
-        bark.diffuseColor = new BABYLON.Color3(0.27, 0.16, 0.09);
+        bark.diffuseColor = new BABYLON.Color3(0.48, 0.32, 0.18);
+        bark.emissiveColor = new BABYLON.Color3(0.1, 0.06, 0.025);
         const leaves = new BABYLON.StandardMaterial("tree leaves", scene);
-        leaves.diffuseColor = new BABYLON.Color3(0.16, 0.36, 0.12);
+        leaves.diffuseColor = new BABYLON.Color3(0.42, 0.68, 0.25);
+        leaves.emissiveColor = new BABYLON.Color3(0.16, 0.22, 0.07);
 
-        for (let i = 0; i < 34; i++) {
+        for (let i = 0; i < 72; i++) {
             const x = Math.sin(i * 9.37) * 68;
             const z = Math.cos(i * 4.21) * 68;
-            if ((Math.abs(x) < 9 && Math.abs(z) < 9) || clearings.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 7)) continue;
+            if ((Math.abs(x) < 9 && Math.abs(z) < 9) || clearings.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 9)) continue;
             const y = ground.getHeightAtCoordinates(x, z);
 
             const sprite = spriteTemplate
