@@ -36,12 +36,59 @@
     platformMaterial.specularColor = new BABYLON.Color3(0.08, 0.09, 0.1);
     platform.material = platformMaterial;
 
+    // Set to false to keep Scene 3 as a flat grass platform.
+    const USE_RANDOM_HEIGHT_MAP = true;
+    const PLATFORM_SIZE = 90;
+    const HEIGHT_MAP_SAMPLES = 9;
+    let randomSeed = 2026;
+    const randomHeightMap = Array.from({ length: HEIGHT_MAP_SAMPLES }, () =>
+        Array.from({ length: HEIGHT_MAP_SAMPLES }, () => {
+            randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0;
+            return randomSeed / 4294967296;
+        })
+    );
+
+    function sampleTerrainHeight(x, z) {
+        if (!USE_RANDOM_HEIGHT_MAP) return 0;
+        const u = BABYLON.Scalar.Clamp((x + PLATFORM_SIZE / 2) / PLATFORM_SIZE, 0, 1);
+        const v = BABYLON.Scalar.Clamp((z + PLATFORM_SIZE / 2) / PLATFORM_SIZE, 0, 1);
+        const gx = u * (HEIGHT_MAP_SAMPLES - 1);
+        const gz = v * (HEIGHT_MAP_SAMPLES - 1);
+        const x0 = Math.floor(gx);
+        const z0 = Math.floor(gz);
+        const x1 = Math.min(x0 + 1, HEIGHT_MAP_SAMPLES - 1);
+        const z1 = Math.min(z0 + 1, HEIGHT_MAP_SAMPLES - 1);
+        const tx = gx - x0;
+        const tz = gz - z0;
+        const smoothX = tx * tx * (3 - 2 * tx);
+        const smoothZ = tz * tz * (3 - 2 * tz);
+        const top = BABYLON.Scalar.Lerp(randomHeightMap[z0][x0], randomHeightMap[z0][x1], smoothX);
+        const bottom = BABYLON.Scalar.Lerp(randomHeightMap[z1][x0], randomHeightMap[z1][x1], smoothX);
+        const edgeFade = BABYLON.Scalar.Clamp(Math.min(u, 1 - u, v, 1 - v) * 8, 0, 1);
+        return BABYLON.Scalar.Lerp(top, bottom, smoothZ) * 3.2 * edgeFade;
+    }
+
     const grassTop = BABYLON.MeshBuilder.CreateGround(
-        "grassy platform top", { width: 90, height: 90 }, scene
+        "grassy platform top",
+        { width: PLATFORM_SIZE, height: PLATFORM_SIZE, subdivisions: 72, updatable: true },
+        scene
     );
     grassTop.position.y = 0.02;
     grassTop.checkCollisions = true;
     grassTop.receiveShadows = true;
+    const terrainPositions = grassTop.getVerticesData(BABYLON.VertexBuffer.PositionKind);
+    for (let i = 0; i < terrainPositions.length; i += 3) {
+        terrainPositions[i + 1] = sampleTerrainHeight(terrainPositions[i], terrainPositions[i + 2]);
+    }
+    grassTop.updateVerticesData(BABYLON.VertexBuffer.PositionKind, terrainPositions);
+    const terrainNormals = [];
+    BABYLON.VertexData.ComputeNormals(
+        terrainPositions,
+        grassTop.getIndices(),
+        terrainNormals
+    );
+    grassTop.updateVerticesData(BABYLON.VertexBuffer.NormalKind, terrainNormals);
+    grassTop.refreshBoundingInfo();
     const groundMaterial = new BABYLON.StandardMaterial("grassy platform material", scene);
     groundMaterial.diffuseTexture = new BABYLON.Texture(
         "./assets/assets/environments/valleygrass.png", scene
@@ -52,7 +99,7 @@
     grassTop.material = groundMaterial;
 
     function getGroundHeight(x, z) {
-        return grassTop.position.y;
+        return grassTop.position.y + sampleTerrainHeight(x, z);
     }
 
     const boundaryMaterial = new BABYLON.StandardMaterial("forest boundary material", scene);
@@ -64,6 +111,7 @@
         ["east", 1, 12, 90, 44.5, 0],
         ["west", 1, 12, 90, -44.5, 0]
     ];
+    const boundaryWalls = [];
     boundaries.forEach(([name, width, height, depth, x, z]) => {
         const wall = BABYLON.MeshBuilder.CreateBox(
             "forest boundary wall " + name,
@@ -72,6 +120,7 @@
         wall.position.set(x, 2, z);
         wall.checkCollisions = true;
         wall.material = boundaryMaterial;
+        boundaryWalls.push(wall);
     });
 
     const keys = new Set();
@@ -104,13 +153,26 @@
         mesh.material = crateMaterial;
         pushableBoxes.push({
             mesh,
-            velocity: BABYLON.Vector3.Zero(),
             halfSize: 0.9
         });
     });
+    const stackX = 28;
+    const stackZ = 12;
+    for (let level = 0; level < 3; level++) {
+        const box = BABYLON.MeshBuilder.CreateBox(
+            "stacked display crate " + (level + 1),
+            { width: 1.8, height: 1.7, depth: 1.8 }, scene
+        );
+        box.position.set(stackX, getGroundHeight(stackX, stackZ) + 0.85 + level * 1.7, stackZ);
+        box.checkCollisions = true;
+        box.material = crateMaterial;
+        pushableBoxes.push({ mesh: box, halfSize: 0.9 });
+    }
+
     const animations = new Map();
     let activeAnimation = null;
     let characterReady = false;
+    let physicsReady = false;
     let facing = 0;
 
     function playAnimation(name) {
@@ -131,7 +193,7 @@
         characterRoot.position.y = 0;
         characterReady = true;
         playAnimation("Idle");
-        if (status) status.textContent = "Ready — explore the grassy platform and push the crates.";
+        if (physicsReady && status) status.textContent = "Ready — explore the grassy platform and push the crates.";
     }
 
     async function addNature(file, x, z, scale) {
@@ -159,6 +221,42 @@
     ];
     const natureLoads = forest.map(([file, x, z, scale]) => addNature(file, x, z, scale));
 
+    async function initializePhysics() {
+        try {
+            const havokInstance = await HavokPhysics();
+            const physicsPlugin = new BABYLON.HavokPlugin(true, havokInstance);
+            scene.enablePhysics(new BABYLON.Vector3(0, -9.81, 0), physicsPlugin);
+
+            new BABYLON.PhysicsAggregate(
+                platform, BABYLON.PhysicsShapeType.BOX,
+                { mass: 0, friction: 0.9, restitution: 0 }, scene
+            );
+            new BABYLON.PhysicsAggregate(
+                grassTop, BABYLON.PhysicsShapeType.MESH,
+                { mass: 0, friction: 0.9, restitution: 0 }, scene
+            );
+            boundaryWalls.forEach((wall) => new BABYLON.PhysicsAggregate(
+                wall, BABYLON.PhysicsShapeType.BOX,
+                { mass: 0, friction: 0.8, restitution: 0 }, scene
+            ));
+            pushableBoxes.forEach((crate) => {
+                crate.physics = new BABYLON.PhysicsAggregate(
+                    crate.mesh, BABYLON.PhysicsShapeType.BOX,
+                    { mass: 1, friction: 0.85, restitution: 0.02 }, scene
+                );
+            });
+
+            physicsReady = true;
+            if (characterReady && status) {
+                status.textContent = "Ready — explore the grassy platform and push the crates.";
+            }
+        } catch (error) {
+            console.error("Could not start box physics:", error);
+            if (status) status.textContent = "The box physics could not load. Check the connection and reload this scene.";
+        }
+    }
+
+    initializePhysics();
     loadCharacter().catch(error => {
         console.error("Could not load the Week 8 character:", error);
         if (status) status.textContent = "The character could not load. Make sure this page is served from the project site.";
@@ -167,7 +265,7 @@
 
     const movement = new BABYLON.Vector3();
     scene.onBeforeRenderObservable.add(() => {
-        if (!characterReady) return;
+        if (!characterReady || !physicsReady) return;
         const delta = Math.min(scene.getEngine().getDeltaTime() / 1000, 0.05);
         const forward = keys.has("w") || keys.has("arrowup");
         const backward = keys.has("s") || keys.has("arrowdown");
@@ -199,8 +297,11 @@
                     Math.abs(nextX - crate.mesh.position.x) < crate.halfSize + 0.4 &&
                     Math.abs(nextZ - crate.mesh.position.z) < crate.halfSize + 0.4;
                 const isInFront = offsetX * movement.x + offsetZ * movement.z > -0.1;
-                if (overlapsPlayerPath && isInFront) {
-                    crate.velocity.addInPlace(movement.scale(14 * delta));
+                const crateHeight = crate.mesh.getBoundingInfo().boundingBox.extendSizeWorld.y * 2;
+                const canReachCrate = Math.abs(crate.mesh.position.y - playerCollider.position.y) < crateHeight / 2 + 0.9;
+                if (overlapsPlayerPath && isInFront && canReachCrate && crate.physics) {
+                    const impactPoint = crate.mesh.position.add(new BABYLON.Vector3(0, 0.45, 0));
+                    crate.physics.body.applyForce(movement.scale(14), impactPoint);
                 }
             });
 
@@ -218,18 +319,6 @@
 
         playerCollider.position.y = getGroundHeight(playerCollider.position.x, playerCollider.position.z) + 0.95;
         characterRoot.position.y = playerCollider.position.y - 0.95;
-
-        pushableBoxes.forEach((crate) => {
-            crate.mesh.position.x = BABYLON.Scalar.Clamp(
-                crate.mesh.position.x + crate.velocity.x * delta, -42, 42
-            );
-            crate.mesh.position.z = BABYLON.Scalar.Clamp(
-                crate.mesh.position.z + crate.velocity.z * delta, -42, 42
-            );
-            crate.mesh.position.y = getGroundHeight(crate.mesh.position.x, crate.mesh.position.z) + 0.85;
-            crate.velocity.scaleInPlace(Math.exp(-4 * delta));
-            if (crate.velocity.lengthSquared() < 0.0025) crate.velocity.set(0, 0, 0);
-        });
 
         camera.target.copyFrom(characterRoot.position.add(new BABYLON.Vector3(0, 1.3, 0)));
     });

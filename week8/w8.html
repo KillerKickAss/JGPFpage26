@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Week 8 - Animated Character</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.babylonjs.com/havok/HavokPhysics_umd.js"></script>
     <script src="https://cdn.babylonjs.com/babylon.js"></script>
     <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
     <script src="js/main.js" defer></script>
@@ -14,11 +15,11 @@
         <header class="scene-heading">
             <p class="eyebrow">Week 8 · BabylonJS · Element 3</p>
             <h1>Valley Explorer</h1>
-            <p>Explore a raised, walled grass platform, guide the animated character, and push eight crates.</p>
+            <p>Explore a raised, walled grass platform with randomized hills, guide the animated character, and push eight crates.</p>
         </header>
         <canvas id="renderCanvas" aria-label="Playable animated character in a forest"></canvas>
-        <p id="sceneStatus" class="scene-hint" role="status">Loading the character and grassy platform…</p>
-        <p class="scene-hint">Move with WASD or the arrow keys · Push the crates · Explore the grass platform · Boundary wall and trees block movement · Drag to orbit</p>
+        <p id="sceneStatus" class="scene-hint" role="status">Loading the character, platform, and box physics…</p>
+        <p class="scene-hint">Move with WASD or the arrow keys · Push the crates · Explore the randomized hills · Boundary wall and trees block movement · Drag to orbit</p>
     </main>
 </body>
 </html>
