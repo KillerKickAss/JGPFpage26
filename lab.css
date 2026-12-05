@@ -8,6 +8,9 @@ a { color: #83ddff; }
 .eyebrow { margin: 0 0 10px; color: #83ddff; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; }
 h1 { margin: 0; font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1; }
 .lab-header > p:last-child { max-width: 720px; color: #b7c8d8; line-height: 1.6; }
+.babylon-lab { width: min(1050px, calc(100% - 40px)); margin: 0 auto; }
+#renderCanvas { display: block; width: 100%; height: min(56vw, 560px); min-height: 360px; border: 1px solid #284155; border-radius: 10px; }
+.scene-hint { text-align: center; }
 .lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-bottom: 48px; }
 .lab-card { padding: 22px; border: 1px solid #284155; border-radius: 16px; background: linear-gradient(145deg, #122334, #0d1926); }
 .lab-card h2 { margin: 0 0 14px; font-size: 1.25rem; }
