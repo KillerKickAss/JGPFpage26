@@ -147,7 +147,7 @@
         const backward = keys.has("s") || keys.has("arrowdown");
         const left = keys.has("a") || keys.has("arrowleft");
         const right = keys.has("d") || keys.has("arrowright");
-        movement.set((right ? 1 : 0) - (left ? 1 : 0), 0, (backward ? 1 : 0) - (forward ? 1 : 0));
+        movement.set((left ? 1 : 0) - (right ? 1 : 0), 0, (backward ? 1 : 0) - (forward ? 1 : 0));
         const moving = movement.lengthSquared() > 0;
 
         if (moving) {
