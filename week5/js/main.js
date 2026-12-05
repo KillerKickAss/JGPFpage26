@@ -5,7 +5,6 @@
         const items = document.createDocumentFragment();
         for (let number = 1; number <= 20; number++) {
             const item = document.createElement("li");
-            item.textContent = String(number);
             items.append(item);
         }
         numberList.replaceChildren(items);
