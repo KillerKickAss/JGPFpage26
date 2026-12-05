@@ -284,7 +284,7 @@
 
         const trailMaterial = new BABYLON.StandardMaterial("extraction direction material", scene);
         trailMaterial.emissiveColor = new BABYLON.Color3(0.5, 1, 0.64);
-        [-12, -8].forEach((z, index) => {
+        [-12, -8, -4].forEach((z, index) => {
             const shaft = BABYLON.MeshBuilder.CreateBox(
                 "extraction arrow shaft " + index,
                 { width: 0.14, height: 0.08, depth: 0.85 }, scene

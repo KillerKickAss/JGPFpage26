@@ -26,6 +26,16 @@
     sun.position = new BABYLON.Vector3(15, 30, -10);
     sun.intensity = 0.8;
 
+    const platform = BABYLON.MeshBuilder.CreateBox(
+        "raised height-map platform base", { width: 90, height: 4, depth: 90 }, scene
+    );
+    platform.position.y = -2;
+    platform.checkCollisions = true;
+    const platformMaterial = new BABYLON.StandardMaterial("platform stone sides", scene);
+    platformMaterial.diffuseColor = new BABYLON.Color3(0.2, 0.22, 0.25);
+    platformMaterial.specularColor = new BABYLON.Color3(0.08, 0.09, 0.1);
+    platform.material = platformMaterial;
+
     let terrain;
     let terrainReady = false;
     let resolveTerrainReady;
@@ -33,7 +43,7 @@
         resolveTerrainReady = resolve;
     });
     terrain = BABYLON.MeshBuilder.CreateGroundFromHeightMap(
-        "forest hillside",
+        "raised height-map hillside",
         "../week7/assets/assets/environments/villageheightmap.png",
         {
             width: 90,
@@ -70,17 +80,17 @@
     boundaryMaterial.diffuseColor = new BABYLON.Color3(0.2, 0.29, 0.25);
     boundaryMaterial.specularColor = new BABYLON.Color3(0.08, 0.1, 0.08);
     const boundaries = [
-        ["north", 90, 8, 1, 0, 44.5],
-        ["south", 90, 8, 1, 0, -44.5],
-        ["east", 1, 8, 90, 44.5, 0],
-        ["west", 1, 8, 90, -44.5, 0]
+        ["north", 90, 12, 1, 0, 44.5],
+        ["south", 90, 12, 1, 0, -44.5],
+        ["east", 1, 12, 90, 44.5, 0],
+        ["west", 1, 12, 90, -44.5, 0]
     ];
     boundaries.forEach(([name, width, height, depth, x, z]) => {
         const wall = BABYLON.MeshBuilder.CreateBox(
             "forest boundary wall " + name,
             { width, height, depth }, scene
         );
-        wall.position.set(x, height / 2, z);
+        wall.position.set(x, 2, z);
         wall.checkCollisions = true;
         wall.material = boundaryMaterial;
     });
