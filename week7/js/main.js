@@ -200,15 +200,11 @@
         roofMaterial.diffuseTexture = new BABYLON.Texture(
             assetUrl("textures/roof.jpg"), scene
         );
-        houseLayout.forEach((house, index) => {
-            const root = new BABYLON.TransformNode("village house " + (index + 1), scene);
-            root.position.set(house.x * 3, greenY, house.z * 3);
-            root.rotation.y = house.rotation;
-            root.scaling.setAll(3.2);
-
+        const houseTemplates = new Map();
+        [1, 2].forEach((style) => {
             const faceUV = [];
             let houseTexture;
-            if (house.style === 1) {
+            if (style === 1) {
                 houseTexture = new BABYLON.Texture(assetUrl("textures/cubehouse.png"), scene);
                 faceUV[0] = new BABYLON.Vector4(0.5, 0, 0.75, 1);
                 faceUV[1] = new BABYLON.Vector4(0, 0, 0.25, 1);
@@ -222,21 +218,21 @@
                 faceUV[3] = new BABYLON.Vector4(0.4, 0, 0.6, 1);
             }
 
-            const wallMaterial = new BABYLON.StandardMaterial("house walls " + index, scene);
+            const wallMaterial = new BABYLON.StandardMaterial("house walls style " + style, scene);
             wallMaterial.diffuseTexture = houseTexture;
             const body = BABYLON.MeshBuilder.CreateBox(
-                "cottage walls " + index,
-                { width: house.style, height: 1, faceUV, wrap: true }, scene
+                "cottage walls style " + style,
+                { width: style, height: 1, faceUV, wrap: true }, scene
             );
             body.position.y = 0.5;
             body.material = wallMaterial;
 
             const roof = BABYLON.MeshBuilder.CreateCylinder(
-                "triangle roof " + index,
+                "triangle roof style " + style,
                 { diameter: 1.3, height: 1.2, tessellation: 3 }, scene
             );
             roof.scaling.x = 0.75;
-            roof.scaling.y = house.style * 0.85;
+            roof.scaling.y = style * 0.85;
             roof.rotation.z = Math.PI / 2;
             roof.position.y = 1.22;
             roof.material = roofMaterial;
@@ -244,10 +240,19 @@
             const houseMesh = BABYLON.Mesh.MergeMeshes(
                 [body, roof], true, true, undefined, false, true
             );
-            if (houseMesh) {
-                houseMesh.parent = root;
-                shadowGenerator.addShadowCaster(houseMesh);
-            }
+            if (houseMesh) houseTemplates.set(style, houseMesh);
+        });
+
+        houseLayout.forEach((house, index) => {
+            const template = houseTemplates.get(house.style);
+            if (!template) return;
+            const houseMesh = index < 2
+                ? template
+                : template.createInstance("village house " + (index + 1));
+            houseMesh.position.set(house.x * 3, greenY, house.z * 3);
+            houseMesh.rotation.y = house.rotation;
+            houseMesh.scaling.setAll(3.2);
+            shadowGenerator.addShadowCaster(houseMesh);
         });
     }
 
