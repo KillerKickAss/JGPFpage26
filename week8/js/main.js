@@ -44,7 +44,7 @@
     });
     terrain = BABYLON.MeshBuilder.CreateGroundFromHeightMap(
         "raised height-map hillside",
-        "../week7/assets/assets/environments/villageheightmap.png",
+        "./assets/assets/environments/villageheightmap.png",
         {
             width: 90,
             height: 90,
@@ -64,7 +64,7 @@
     );
     const groundMaterial = new BABYLON.StandardMaterial("hillside grass", scene);
     groundMaterial.diffuseTexture = new BABYLON.Texture(
-        "../week7/assets/assets/environments/valleygrass.png", scene
+        "./assets/assets/environments/valleygrass.png", scene
     );
     groundMaterial.diffuseTexture.uScale = 18;
     groundMaterial.diffuseTexture.vScale = 18;
