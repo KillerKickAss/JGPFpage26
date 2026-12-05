@@ -5,12 +5,13 @@
 
     const engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true });
     const scene = new BABYLON.Scene(engine);
+    const assetUrl = (file) => new URL("assets/assets/" + file, document.baseURI).href;
     scene.clearColor = new BABYLON.Color4(0.55, 0.76, 0.9, 1);
 
-    const camera = new BABYLON.ArcRotateCamera("camera", -Math.PI / 2.2, 1.05, 48, new BABYLON.Vector3(0, 3, 0), scene);
+    const camera = new BABYLON.ArcRotateCamera("camera", -Math.PI / 2.2, 1.05, 60, new BABYLON.Vector3(0, 3, 0), scene);
     camera.attachControl(canvas, true);
     camera.lowerRadiusLimit = 16;
-    camera.upperRadiusLimit = 80;
+    camera.upperRadiusLimit = 105;
     camera.lowerBetaLimit = 0.25;
     camera.upperBetaLimit = 1.48;
 
@@ -20,17 +21,37 @@
     sun.position = new BABYLON.Vector3(30, 50, -30);
     sun.intensity = 0.7;
 
+    const houseLayout = [
+        { style: 1, rotation: -Math.PI / 16, x: -6.8, z: 2.5 },
+        { style: 2, rotation: -Math.PI / 16, x: -4.5, z: 3 },
+        { style: 2, rotation: -Math.PI / 16, x: -1.5, z: 4 },
+        { style: 2, rotation: -Math.PI / 3, x: 1.5, z: 6 },
+        { style: 2, rotation: 15 * Math.PI / 16, x: -6.4, z: -1.5 },
+        { style: 1, rotation: 15 * Math.PI / 16, x: -4.1, z: -1 },
+        { style: 2, rotation: 15 * Math.PI / 16, x: -2.1, z: -0.5 },
+        { style: 1, rotation: 5 * Math.PI / 4, x: 0, z: -1 },
+        { style: 1, rotation: Math.PI + Math.PI / 2.5, x: 0.5, z: -3 },
+        { style: 2, rotation: Math.PI + Math.PI / 2.1, x: 0.75, z: -5 },
+        { style: 1, rotation: Math.PI + Math.PI / 2.25, x: 0.75, z: -7 },
+        { style: 2, rotation: Math.PI / 1.9, x: 4.75, z: -1 },
+        { style: 1, rotation: Math.PI / 1.95, x: 4.5, z: -3 },
+        { style: 2, rotation: Math.PI / 1.9, x: 4.75, z: -5 },
+        { style: 1, rotation: Math.PI / 1.9, x: 4.75, z: -7 },
+        { style: 2, rotation: -Math.PI / 3, x: 5.25, z: 2 },
+        { style: 1, rotation: -Math.PI / 3, x: 6, z: 4 }
+    ];
+
     const sky = BABYLON.MeshBuilder.CreateBox("skybox", { size: 900 }, scene);
     const skyMaterial = new BABYLON.StandardMaterial("skybox material", scene);
     skyMaterial.backFaceCulling = false;
     skyMaterial.disableLighting = true;
     skyMaterial.reflectionTexture = BABYLON.CubeTexture.CreateFromImages([
-        "assets/assets/textures/skybox/skybox_px.jpg",
-        "assets/assets/textures/skybox/skybox_py.jpg",
-        "assets/assets/textures/skybox/skybox_pz.jpg",
-        "assets/assets/textures/skybox/skybox_nx.jpg",
-        "assets/assets/textures/skybox/skybox_ny.jpg",
-        "assets/assets/textures/skybox/skybox_nz.jpg"
+        assetUrl("textures/skybox/skybox_px.jpg"),
+        assetUrl("textures/skybox/skybox_py.jpg"),
+        assetUrl("textures/skybox/skybox_pz.jpg"),
+        assetUrl("textures/skybox/skybox_nx.jpg"),
+        assetUrl("textures/skybox/skybox_ny.jpg"),
+        assetUrl("textures/skybox/skybox_nz.jpg")
     ], scene);
     skyMaterial.reflectionTexture.coordinatesMode = BABYLON.Texture.SKYBOX_MODE;
     skyMaterial.disableLighting = true;
@@ -40,9 +61,9 @@
 
     const terrain = BABYLON.MeshBuilder.CreateGroundFromHeightMap(
         "village terrain",
-        "assets/assets/environments/villageheightmap.png",
+        assetUrl("environments/villageheightmap.png"),
         {
-            width: 120, height: 120, subdivisions: 100, minHeight: 0, maxHeight: 12,
+            width: 160, height: 160, subdivisions: 120, minHeight: 0, maxHeight: 12,
             onReady: (ground) => {
                 ground.computeWorldMatrix(true);
                 scatterTrees(ground);
@@ -52,9 +73,9 @@
         scene
     );
     const grass = new BABYLON.StandardMaterial("valley grass", scene);
-    grass.diffuseTexture = new BABYLON.Texture("assets/assets/environments/valleygrass.png", scene);
-    grass.diffuseTexture.uScale = 16;
-    grass.diffuseTexture.vScale = 16;
+    grass.diffuseTexture = new BABYLON.Texture(assetUrl("environments/valleygrass.png"), scene);
+    grass.diffuseTexture.uScale = 20;
+    grass.diffuseTexture.vScale = 20;
     grass.specularColor = new BABYLON.Color3(0.08, 0.1, 0.06);
     terrain.material = grass;
     terrain.receiveShadows = true;
@@ -67,7 +88,7 @@
         const sprites = [];
         const fallbackTrees = [];
         const treeTexture = new BABYLON.Texture(
-            "assets/assets/sprites/tree.png", scene, false, true, BABYLON.Texture.TRILINEAR_SAMPLINGMODE,
+            assetUrl("sprites/tree.png"), scene, false, true, BABYLON.Texture.TRILINEAR_SAMPLINGMODE,
             () => {
                 sprites.forEach(tree => tree.setEnabled(true));
                 fallbackTrees.forEach(tree => tree.setEnabled(false));
@@ -85,15 +106,15 @@
         spriteMaterial.disableLighting = true;
 
         let spriteTemplate = null;
-        const clearings = [[-15, -8], [0, -18], [15, -8], [-14, 10], [14, 10]];
+        const clearings = houseLayout.map(({ x, z }) => [x * 3, z * 3]);
         const bark = new BABYLON.StandardMaterial("tree bark", scene);
         bark.diffuseColor = new BABYLON.Color3(0.27, 0.16, 0.09);
         const leaves = new BABYLON.StandardMaterial("tree leaves", scene);
         leaves.diffuseColor = new BABYLON.Color3(0.16, 0.36, 0.12);
 
         for (let i = 0; i < 34; i++) {
-            const x = Math.sin(i * 9.37) * 51;
-            const z = Math.cos(i * 4.21) * 51;
+            const x = Math.sin(i * 9.37) * 68;
+            const z = Math.cos(i * 4.21) * 68;
             if ((Math.abs(x) < 9 && Math.abs(z) < 9) || clearings.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 7)) continue;
             const y = ground.getHeightAtCoordinates(x, z);
 
@@ -132,100 +153,80 @@
     }
 
     function addVillageHouses(ground) {
-        const houses = [
-            { x: -15, z: -8, scale: 1.05, color: new BABYLON.Color3(0.82, 0.68, 0.48) },
-            { x: 0, z: -18, scale: 0.9, color: new BABYLON.Color3(0.77, 0.57, 0.4) },
-            { x: 15, z: -8, scale: 1.12, color: new BABYLON.Color3(0.84, 0.75, 0.58) },
-            { x: -14, z: 10, scale: 0.9, color: new BABYLON.Color3(0.72, 0.62, 0.48) },
-            { x: 14, z: 10, scale: 1.0, color: new BABYLON.Color3(0.82, 0.67, 0.48) }
-        ];
-        const stoneMaterial = new BABYLON.StandardMaterial("village stone", scene);
-        stoneMaterial.diffuseTexture = new BABYLON.Texture("assets/assets/textures/floor.png", scene);
-        stoneMaterial.diffuseTexture.uScale = 2;
-        stoneMaterial.diffuseTexture.vScale = 2;
+        const green = BABYLON.MeshBuilder.CreateGround(
+            "village green", { width: 58, height: 58 }, scene
+        );
+        const greenY = ground.getHeightAtCoordinates(0, 0) + 0.08;
+        green.position.y = greenY;
+        const greenMaterial = new BABYLON.StandardMaterial("village green texture", scene);
+        greenMaterial.diffuseTexture = new BABYLON.Texture(
+            assetUrl("environments/villagegreen.png"), scene
+        );
+        greenMaterial.diffuseTexture.hasAlpha = true;
+        greenMaterial.useAlphaFromDiffuseTexture = true;
+        greenMaterial.backFaceCulling = false;
+        greenMaterial.specularColor = new BABYLON.Color3(0.08, 0.1, 0.06);
+        green.material = greenMaterial;
+
         const roofMaterial = new BABYLON.StandardMaterial("terracotta roof", scene);
-        roofMaterial.diffuseTexture = new BABYLON.Texture("assets/assets/textures/roof.jpg", scene);
-        roofMaterial.diffuseTexture.uScale = 2;
-        roofMaterial.diffuseTexture.vScale = 2;
-        const windowFrame = new BABYLON.StandardMaterial("window frames", scene);
-        windowFrame.diffuseColor = new BABYLON.Color3(0.2, 0.15, 0.11);
-        const windowGlass = new BABYLON.StandardMaterial("window glass", scene);
-        windowGlass.diffuseColor = new BABYLON.Color3(0.55, 0.82, 0.9);
-        windowGlass.emissiveColor = new BABYLON.Color3(0.12, 0.2, 0.22);
-        const doorMaterial = new BABYLON.StandardMaterial("wooden doors", scene);
-        doorMaterial.diffuseColor = new BABYLON.Color3(0.27, 0.15, 0.08);
-        const chimneyMaterial = new BABYLON.StandardMaterial("chimneys", scene);
-        chimneyMaterial.diffuseColor = new BABYLON.Color3(0.45, 0.24, 0.17);
-
-        houses.forEach((house, index) => {
+        roofMaterial.diffuseTexture = new BABYLON.Texture(
+            assetUrl("textures/roof.jpg"), scene
+        );
+        houseLayout.forEach((house, index) => {
             const root = new BABYLON.TransformNode("village house " + (index + 1), scene);
-            const groundY = ground.getHeightAtCoordinates(house.x, house.z);
-            root.position.set(house.x, groundY, house.z);
-            root.rotation.y = Math.atan2(-house.x, -house.z);
-            root.scaling.setAll(house.scale);
+            root.position.set(house.x * 3, greenY, house.z * 3);
+            root.rotation.y = house.rotation;
+            root.scaling.setAll(3.2);
 
-            const bodyMaterial = new BABYLON.StandardMaterial("house walls " + index, scene);
-            bodyMaterial.diffuseColor = house.color;
-            const body = BABYLON.MeshBuilder.CreateBox("cottage walls " + index, { width: 4.8, height: 3.1, depth: 4 }, scene);
-            body.parent = root;
-            body.position.y = 1.55;
-            body.material = bodyMaterial;
-            shadowGenerator.addShadowCaster(body);
-
-            for (const side of [-1, 1]) {
-                const roof = BABYLON.MeshBuilder.CreateBox("roof slope " + index + " " + side, { width: 2.8, height: 0.22, depth: 4.5 }, scene);
-                roof.parent = root;
-                roof.position.set(side * 0.72, 3.25, 0);
-                roof.rotation.z = side * -0.62;
-                roof.material = roofMaterial;
-                shadowGenerator.addShadowCaster(roof);
-
-                const frame = BABYLON.MeshBuilder.CreateBox("window frame " + index + " " + side, { width: 0.92, height: 1.05, depth: 0.16 }, scene);
-                frame.parent = root;
-                frame.position.set(side * 1.25, 2.05, 2.05);
-                frame.material = windowFrame;
-                const glass = BABYLON.MeshBuilder.CreateBox("window glass " + index + " " + side, { width: 0.68, height: 0.8, depth: 0.08 }, scene);
-                glass.parent = root;
-                glass.position.set(side * 1.25, 2.05, 2.15);
-                glass.material = windowGlass;
+            const faceUV = [];
+            let houseTexture;
+            if (house.style === 1) {
+                houseTexture = new BABYLON.Texture(assetUrl("textures/cubehouse.png"), scene);
+                faceUV[0] = new BABYLON.Vector4(0.5, 0, 0.75, 1);
+                faceUV[1] = new BABYLON.Vector4(0, 0, 0.25, 1);
+                faceUV[2] = new BABYLON.Vector4(0.25, 0, 0.5, 1);
+                faceUV[3] = new BABYLON.Vector4(0.75, 0, 1, 1);
+            } else {
+                houseTexture = new BABYLON.Texture(assetUrl("textures/semihouse.png"), scene);
+                faceUV[0] = new BABYLON.Vector4(0.6, 0, 1, 1);
+                faceUV[1] = new BABYLON.Vector4(0, 0, 0.4, 1);
+                faceUV[2] = new BABYLON.Vector4(0.4, 0, 0.6, 1);
+                faceUV[3] = new BABYLON.Vector4(0.4, 0, 0.6, 1);
             }
 
-            const door = BABYLON.MeshBuilder.CreateBox("front door " + index, { width: 0.9, height: 1.9, depth: 0.18 }, scene);
-            door.parent = root;
-            door.position.set(0, 0.95, 2.08);
-            door.material = doorMaterial;
-            const chimney = BABYLON.MeshBuilder.CreateBox("chimney " + index, { width: 0.55, height: 1.5, depth: 0.55 }, scene);
-            chimney.parent = root;
-            chimney.position.set(-1.3, 4.1, -0.6);
-            chimney.material = chimneyMaterial;
-            shadowGenerator.addShadowCaster(chimney);
+            const wallMaterial = new BABYLON.StandardMaterial("house walls " + index, scene);
+            wallMaterial.diffuseTexture = houseTexture;
+            const body = BABYLON.MeshBuilder.CreateBox(
+                "cottage walls " + index,
+                { width: house.style, height: 1, faceUV, wrap: true }, scene
+            );
+            body.position.y = 0.5;
+            body.material = wallMaterial;
 
-            const yaw = root.rotation.y;
-            const lanePieces = [];
-            const startX = house.x + Math.sin(yaw) * 2.3 * house.scale;
-            const startZ = house.z + Math.cos(yaw) * 2.3 * house.scale;
-            for (let step = 0; step < 4; step++) {
-                const t = (step + 0.5) / 4;
-                const x = BABYLON.Scalar.Lerp(startX, 0, t);
-                const z = BABYLON.Scalar.Lerp(startZ, 0, t);
-                const path = BABYLON.MeshBuilder.CreateBox("village lane " + index + " " + step, { width: 2.1, height: 0.12, depth: 1.15 }, scene);
-                path.position.set(x, ground.getHeightAtCoordinates(x, z) + 0.06, z);
-                path.rotation.y = yaw;
-                path.material = stoneMaterial;
-                lanePieces.push(path);
+            const roof = BABYLON.MeshBuilder.CreateCylinder(
+                "triangle roof " + index,
+                { diameter: 1.3, height: 1.2, tessellation: 3 }, scene
+            );
+            roof.scaling.x = 0.75;
+            roof.scaling.y = house.style * 0.85;
+            roof.rotation.z = Math.PI / 2;
+            roof.position.y = 1.22;
+            roof.material = roofMaterial;
+
+            const houseMesh = BABYLON.Mesh.MergeMeshes(
+                [body, roof], true, true, undefined, false, true
+            );
+            if (houseMesh) {
+                houseMesh.parent = root;
+                shadowGenerator.addShadowCaster(houseMesh);
             }
-            BABYLON.Mesh.MergeMeshes(lanePieces, true, true);
         });
-
-        const green = BABYLON.MeshBuilder.CreateCylinder("village green", { diameter: 7, height: 0.12, tessellation: 40 }, scene);
-        green.position.y = ground.getHeightAtCoordinates(0, 0) + 0.06;
-        green.material = stoneMaterial;
     }
 
     let birds = null;
     soundButton?.addEventListener("click", async () => {
         if (!birds) {
-            birds = new Audio(new URL("assets/assets/audio/AMBBird.wav", document.baseURI));
+            birds = new Audio(assetUrl("audio/AMBBird.wav"));
             birds.loop = true;
             birds.volume = 0.35;
             birds.preload = "none";

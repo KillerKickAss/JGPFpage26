@@ -217,6 +217,23 @@
         cabinMaterial.diffuseColor = new BABYLON.Color3(0.16, 0.55, 0.7);
         cabin.material = cabinMaterial;
 
+        const wheelMaterial = new BABYLON.StandardMaterial("rover wheel material", scene);
+        wheelMaterial.diffuseColor = new BABYLON.Color3(0.055, 0.065, 0.08);
+        const wheels = [];
+        for (const side of [-1, 1]) {
+            for (const axle of [-1, 1]) {
+                const wheel = BABYLON.MeshBuilder.CreateCylinder(
+                    `rover wheel ${side} ${axle}`,
+                    { diameter: 0.66, height: 0.28, tessellation: 20 }, scene
+                );
+                wheel.parent = player;
+                wheel.rotation.z = Math.PI / 2;
+                wheel.position.set(side * 0.76, -0.18, axle * 0.58);
+                wheel.material = wheelMaterial;
+                wheels.push(wheel);
+            }
+        }
+
         const obstacleMaterial = new BABYLON.StandardMaterial("rock material", scene);
         obstacleMaterial.diffuseColor = new BABYLON.Color3(0.22, 0.2, 0.19);
         [[-5, 2], [4, 4], [-4, -6], [7, -4]].forEach(([x, z], index) => {
@@ -359,6 +376,7 @@
                     Math.cos(player.rotation.y) * forward
                 );
                 player.moveWithCollisions(vector.scale(delta * 5.5));
+                wheels.forEach((wheel) => { wheel.rotation.x += delta * forward * 5; });
             }
             camera.setTarget(player.position.add(new BABYLON.Vector3(0, 0.3, 0)));
             const roverIsDriving = forward !== 0;
