@@ -27,7 +27,7 @@
     sun.intensity = 0.8;
 
     const platform = BABYLON.MeshBuilder.CreateBox(
-        "raised height-map platform base", { width: 90, height: 4, depth: 90 }, scene
+        "raised grass platform base", { width: 90, height: 4, depth: 90 }, scene
     );
     platform.position.y = -2;
     platform.checkCollisions = true;
@@ -36,44 +36,23 @@
     platformMaterial.specularColor = new BABYLON.Color3(0.08, 0.09, 0.1);
     platform.material = platformMaterial;
 
-    let terrain;
-    let terrainReady = false;
-    let resolveTerrainReady;
-    const terrainReadyPromise = new Promise((resolve) => {
-        resolveTerrainReady = resolve;
-    });
-    terrain = BABYLON.MeshBuilder.CreateGroundFromHeightMap(
-        "raised height-map hillside",
-        "./assets/assets/environments/villageheightmap.png",
-        {
-            width: 90,
-            height: 90,
-            subdivisions: 100,
-            minHeight: 0,
-            maxHeight: 7,
-            onReady: (ground) => {
-                ground.computeWorldMatrix(true);
-                terrainReady = true;
-                resolveTerrainReady();
-                if (characterReady && status) {
-                    status.textContent = "Ready — explore the hills and push the crates.";
-                }
-            }
-        },
-        scene
+    const grassTop = BABYLON.MeshBuilder.CreateGround(
+        "grassy platform top", { width: 90, height: 90 }, scene
     );
-    const groundMaterial = new BABYLON.StandardMaterial("hillside grass", scene);
+    grassTop.position.y = 0.02;
+    grassTop.checkCollisions = true;
+    grassTop.receiveShadows = true;
+    const groundMaterial = new BABYLON.StandardMaterial("grassy platform material", scene);
     groundMaterial.diffuseTexture = new BABYLON.Texture(
         "./assets/assets/environments/valleygrass.png", scene
     );
     groundMaterial.diffuseTexture.uScale = 18;
     groundMaterial.diffuseTexture.vScale = 18;
-    terrain.material = groundMaterial;
-    terrain.checkCollisions = true;
+    groundMaterial.specularColor = new BABYLON.Color3(0.08, 0.1, 0.08);
+    grassTop.material = groundMaterial;
 
     function getGroundHeight(x, z) {
-        if (!terrainReady) return 0;
-        return terrain.getHeightAtCoordinates(x, z) || 0;
+        return grassTop.position.y;
     }
 
     const boundaryMaterial = new BABYLON.StandardMaterial("forest boundary material", scene);
@@ -120,7 +99,7 @@
             "pushable physics crate " + (index + 1),
             { width: 1.8, height: 1.7, depth: 1.8 }, scene
         );
-        mesh.position.set(x, 0.85, z);
+        mesh.position.set(x, getGroundHeight(x, z) + 0.85, z);
         mesh.checkCollisions = true;
         mesh.material = crateMaterial;
         pushableBoxes.push({
@@ -152,7 +131,7 @@
         characterRoot.position.y = 0;
         characterReady = true;
         playAnimation("Idle");
-        if (status) status.textContent = terrainReady ? "Ready — explore the hills and push the crates." : "Character ready; loading the hillside…";
+        if (status) status.textContent = "Ready — explore the grassy platform and push the crates.";
     }
 
     async function addNature(file, x, z, scale) {
@@ -160,7 +139,6 @@
             "", "./assets/assets/nature/glTF/", file, scene
         ).catch(() => null);
         if (!result) return;
-        await terrainReadyPromise;
         const root = new BABYLON.TransformNode("nature " + x + " " + z, scene);
         result.meshes.forEach(mesh => {
             if (!mesh.parent) mesh.parent = root;
@@ -189,14 +167,14 @@
 
     const movement = new BABYLON.Vector3();
     scene.onBeforeRenderObservable.add(() => {
-        if (!characterReady || !terrainReady) return;
+        if (!characterReady) return;
         const delta = Math.min(scene.getEngine().getDeltaTime() / 1000, 0.05);
         const forward = keys.has("w") || keys.has("arrowup");
         const backward = keys.has("s") || keys.has("arrowdown");
         const left = keys.has("a") || keys.has("arrowleft");
         const right = keys.has("d") || keys.has("arrowright");
         const horizontal = (right ? 1 : 0) - (left ? 1 : 0);
-        const vertical = (backward ? 1 : 0) - (forward ? 1 : 0);
+        const vertical = (forward ? 1 : 0) - (backward ? 1 : 0);
         const cameraRight = camera.getDirection(BABYLON.Axis.X);
         const cameraForward = camera.getDirection(BABYLON.Axis.Z);
         cameraRight.y = 0;
